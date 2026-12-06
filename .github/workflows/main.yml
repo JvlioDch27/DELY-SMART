@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    name: Construir imagen Docker
+    name: Construir y probar Docker
     runs-on: ubuntu-latest
 
     steps:
@@ -23,3 +23,23 @@ jobs:
 
       - name: Verificar imagen Docker
         run: docker image inspect dely-smart-dashboard:ci
+
+      - name: Ejecutar contenedor para prueba
+        run: docker run -d --name dely-smart-test -p 8501:8501 dely-smart-dashboard:ci
+
+      - name: Comprobar disponibilidad del dashboard
+        run: |
+          for i in {1..12}; do
+            if curl --fail --silent http://localhost:8501/_stcore/health; then
+              echo "Dashboard DELY SMART funcionando correctamente"
+              exit 0
+            fi
+            echo "Esperando que Streamlit inicie..."
+            sleep 5
+          done
+          docker logs dely-smart-test
+          exit 1
+
+      - name: Limpiar contenedor de prueba
+        if: always()
+        run: docker rm -f dely-smart-test || true
