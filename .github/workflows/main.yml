@@ -1,0 +1,25 @@
+
+name: DELY SMART - CI Docker
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Construir imagen Docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obtener codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir imagen Docker
+        run: docker build -t dely-smart-dashboard:ci ./STREAMLIT
+
+      - name: Verificar imagen Docker
+        run: docker image inspect dely-smart-dashboard:ci
